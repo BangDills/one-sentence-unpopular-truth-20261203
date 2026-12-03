@@ -12,7 +12,7 @@ const candidates: Candidate[] = [
     note: "truth as comfort, direct",
   },
   {
-    line: "Nobody is too busy to answer you; they are simply not convinced your message is worth the interruption.",
+    line: "Nobody is too busy to reply; they just ranked your message below whatever they were already doing.",
     note: "busy as an excuse",
   },
   {
@@ -24,7 +24,7 @@ const candidates: Candidate[] = [
     note: "online audience",
   },
   {
-    line: "Most online outrage is performance, and the loudest defenders of kindness are often the coldest people offline.",
+    line: "Most online outrage is theatre; the loudest defenders of kindness tend to be the cruelest people offline.",
     note: "internet hypocrisy",
   },
   {
@@ -49,18 +49,22 @@ function score({ line }: Candidate): number {
   const clean = (w: string) => w.replace(/[^a-z']/gi, "").toLowerCase();
   let s = 0;
 
-  // A one-liner reads best just under the middle of the 60-190 gate.
-  s -= Math.abs(len - 118) / 6;
+  // A one-liner reads best just past a hundred characters.
+  s -= Math.abs(len - 108) / 5;
   if (len < 90 || len > 150) s -= 8;
+
+  // Generic openers waste the only hook a single sentence gets.
+  if (/^(most|many|people|everyone|nobody)\b/i.test(line)) s -= 3;
 
   // Familiar phrasing is the fastest way to sound like everyone else.
   for (const c of cliches) if (line.toLowerCase().includes(c)) s -= 18;
 
   // Long words slow the punchline down.
-  s -= words.filter((w) => clean(w).length >= 10).length * 2.5;
+  s -= words.filter((w) => clean(w).length >= 9).length * 2.5;
 
   const last = clean(words[words.length - 1]);
   if (last.length <= 6) s += 4; // short landing
+  if (["want", "need", "life", "world", "everything", "something"].includes(last)) s -= 3; // soft fade-out
   if (/\b(you|your|nobody|everyone)\b/i.test(line)) s += 5; // speaks to the reader
   if (/\b(but|just|only|never|actually)\b/i.test(line)) s += 3; // turn or sting
   if (/\b(most|often|usually)\b/i.test(line)) s -= 2; // hedged claims feel cheap
